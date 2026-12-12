@@ -1,125 +1,42 @@
-# Social Insights 📊
+# Social Insights
 
-Dashboard de análise e interpretação de métricas de redes sociais.
+Painel acadêmico para analisar métricas de publicações em redes sociais. A demonstração inclui 200 publicações fictícias de Instagram e Facebook em outubro e novembro de 2026. O cenário é inspirado na cobertura do Diário Gaúcho. Todas as legendas e métricas da demonstração são fictícias.
 
-## Sobre o projeto
+## Executar localmente
 
-Projeto acadêmico de desenvolvimento back-end que busca centralizar
-métricas de publicações do Instagram e Facebook, comparar resultados
-e gerar insights descritivos para apoiar o planejamento de comunicação.
+Requer Python 3.10 ou superior. No Ubuntu, extraia o ZIP, abra o terminal na pasta `social-insights-dashboard` e execute:
 
-O Diário Gaúcho será utilizado como estudo de caso, com dados
-sintéticos ou devidamente autorizados.
-
-## Status
-
-🚧 Em planejamento. As funcionalidades abaixo ainda serão implementadas.
-
-## Objetivo
-
-Transformar dados de redes sociais em informações claras sobre
-o desempenho de publicações, temas e formatos.
-
-## Funcionalidades previstas
-
-- Importação de métricas por arquivo CSV.
-- Validação de colunas, campos e publicações duplicadas.
-- Armazenamento em banco de dados.
-- Filtros por plataforma, período, tema e formato.
-- Indicadores de alcance, visualizações e interações.
-- Gráficos de evolução e ranking de publicações.
-- Comparação entre meses e médias por publicação.
-- Geração de insights com regras transparentes.
-- Exportação simples de relatório.
-
-## Tecnologias planejadas
-
-| Tecnologia | Finalidade |
-|---|---|
-| Python | Desenvolvimento e processamento dos dados |
-| FastAPI | API back-end |
-| Pandas | Tratamento e análise dos dados |
-| SQLite | Banco de dados do protótipo |
-| Streamlit | Interface do dashboard |
-| Plotly | Gráficos interativos |
-| Git e GitHub | Versionamento do projeto |
-
-IA generativa poderá ser adicionada futuramente para redigir
-resumos a partir dos indicadores calculados.
-
-## Funcionamento previsto
-
-1. O usuário importa um arquivo CSV.
-2. O back-end valida e padroniza os dados.
-3. As publicações são armazenadas no banco.
-4. O sistema calcula indicadores e compara períodos.
-5. Regras identificam padrões de desempenho.
-6. O dashboard apresenta gráficos, destaques e insights.
-
-## Dados previstos
-
-Cada publicação poderá conter:
-
-- Identificador, plataforma e data.
-- Legenda, tema e formato.
-- Alcance e visualizações.
-- Curtidas, comentários, compartilhamentos e salvamentos.
-- URL da publicação, quando disponível.
-
-Métricas ausentes serão mantidas como nulas, sem substituição
-automática por zero. Taxas serão calculadas apenas quando
-os denominadores necessários estiverem disponíveis e forem válidos.
-
-## Estrutura planejada
-
-```text
-social-insights-dashboard/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── data/
-│   └── exemplo_sintetico.csv
-├── backend/
-│   ├── main.py
-│   └── analytics.py
-├── dashboard/
-│   └── app.py
-└── tests/
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m backend.auth
+python iniciar.py
 ```
 
-## Etapas de desenvolvimento
+O comando `python -m backend.auth` cria uma conta local no SQLite. Informe teu e-mail e uma senha de pelo menos 12 caracteres. Crie a conta na primeira execução e use os mesmos dados na tela de login. A sessão dura até 8 horas e é encerrada ao clicar em **Sair**.
 
-- [ ] Definir indicadores e o modelo do CSV.
-- [ ] Criar dados sintéticos para demonstração.
-- [ ] Implementar importação e validação.
-- [ ] Configurar o banco de dados.
-- [ ] Desenvolver cálculos e endpoints da API.
-- [ ] Construir o dashboard.
-- [ ] Implementar pelo menos três insights rastreáveis.
-- [ ] Adicionar exportação de relatório.
-- [ ] Testar os resultados e documentar a execução.
+Acesse o painel em <http://127.0.0.1:8501> e a documentação da API em <http://127.0.0.1:8000/docs>. Use Ctrl+C para encerrar. Se as portas estiverem ocupadas, use `python iniciar.py --porta-api 8001 --porta-painel 8502`.
 
-## Execução
+A API requer um token Bearer nas rotas de dados. Para consultar essas rotas pela documentação interativa, use `POST /auth/login` para obter o token e cole-o no campo **Authorize**. O projeto está configurado para execução local.
 
-As instruções de instalação e execução serão adicionadas
-quando a primeira versão funcional estiver disponível.
+## Usar o painel
 
-## Cuidados metodológicos
+- **Visão geral** tem indicadores, gráficos por mês e por formato, comparação por tema e insights.
+- **Publicações** tem ranking e exportação CSV do recorte ou do relatório mensal.
+- **Importar dados** recebe um CSV de até 5 MB. A base de demonstração é carregada no primeiro uso. Use o filtro **Origem** para selecionar a origem declarada no arquivo.
 
-Os insights serão descritivos. Uma associação entre tema,
-formato e desempenho não comprova uma relação de causa e efeito.
+O Streamlit consulta a API FastAPI por HTTP. A API valida arquivos, grava no SQLite e centraliza os cálculos. O SQLite é criado em `data/social_insights.sqlite3`, onde as importações persistem após reiniciar. A interface usa Pandas e Plotly para apresentar os resultados.
 
-Comparações considerarão o volume de publicações, a média
-por post e as diferenças entre métricas das plataformas.
+## Formato do CSV
 
-Serão utilizados somente dados sintéticos, públicos ou autorizados.
-Credenciais, tokens e informações internas não serão publicados.
+Use UTF-8, separador vírgula e datas `AAAA-MM-DD`. Campos obrigatórios incluem `id`, `plataforma`, `data`, `tema` e `formato`. São opcionais `perfil`, `legenda`, `url`, `origem_dados`, `alcance`, `visualizacoes`, `curtidas`, `comentarios`, `compartilhamentos` e `salvamentos`. Em `curtidas`, use o contador de reações quando aplicável. Em `origem_dados`, pode-se usar `sintetico`, `publico` ou `autorizado`.
 
-## Evoluções futuras
+Métricas aceitam valores inteiros não negativos. Campos vazios são gravados como NULL. Quando uma linha é inválida, a importação inteira é rejeitada. Duplicatas são identificadas por plataforma, perfil e ID. A primeira ocorrência prevalece.
 
-- Integração com APIs oficiais, mediante autorização.
-- Classificação automática de temas.
-- Alertas de desempenho atípico.
-- Análise de comentários.
-- Resumos com IA generativa.
-- Autenticação e perfis de acesso.
+## Como os indicadores são calculados
+
+- O total de cada métrica considera os posts que têm esse dado. A média divide o total pelo número de posts medidos. O painel mostra a cobertura junto dos totais.
+- Interações somam curtidas ou reações, comentários e compartilhamentos quando os três valores estão presentes. Salvamentos são acompanhados separadamente.
+- Somar o alcance de vários posts pode contar uma mesma pessoa mais de uma vez. Compare métricas entre redes quando as definições forem equivalentes.
+- Os insights usam regras em Python e descrevem o recorte selecionado. Ao filtrar parte de um mês, a comparação mensal usa somente os dias do recorte.
