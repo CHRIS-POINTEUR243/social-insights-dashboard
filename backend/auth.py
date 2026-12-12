@@ -1,5 +1,6 @@
 """Contas locais e sessões revogáveis."""
 import hashlib
+import os
 import secrets
 import time
 from contextlib import closing
@@ -54,6 +55,22 @@ def create_user(email, password):
             conn.execute("INSERT INTO usuarios VALUES (?, ?)", (email, HASHER.hash(password)))
     except IntegrityError:
         raise ValueError("Já existe uma conta com esse e-mail.") from None
+
+
+def initialize_demo_account():
+    """Cria a conta de demonstração quando o banco hospedado é novo."""
+    email = os.getenv("SOCIAL_INSIGHTS_DEMO_EMAIL")
+    password = os.getenv("SOCIAL_INSIGHTS_DEMO_PASSWORD")
+    if email is None and password is None:
+        return
+    if not email or not password:
+        raise RuntimeError("Configure o e-mail e a senha da conta de demonstração.")
+    with database() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM usuarios WHERE email = ?", (normalize_email(email),)
+        ).fetchone()
+    if exists is None:
+        create_user(email, password)
 
 
 def token_digest(token):

@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from backend.auth import initialize_auth, require_session, sign_in, sign_out
+from backend.auth import initialize_auth, initialize_demo_account, require_session, sign_in, sign_out
 
 from backend.analytics import analyze
 from backend.storage import ROOT, initialize, insert_csv, load_posts
@@ -17,6 +17,7 @@ FILTERS = ("plataforma", "perfil", "tema", "formato", "origem_dados")
 async def lifespan(app):
     initialize()
     initialize_auth()
+    initialize_demo_account()
     if not load_posts():
         insert_csv((ROOT / "data" / "exemplo_sintetico.csv").read_bytes())
     yield
